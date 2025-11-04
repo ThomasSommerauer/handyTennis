@@ -1,0 +1,35 @@
+version: "3.8"
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: handytennis-db
+    environment:
+      - MARIADB_ROOT_PASSWORD=rootpw
+      - MARIADB_DATABASE=handytennis
+      - MARIADB_USER=app
+      - MARIADB_PASSWORD=apppw
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: handytennis-pma
+    environment:
+      - PMA_HOST=mariadb
+      - PMA_USER=app
+      - PMA_PASSWORD=apppw
+    ports:
+      - "8080:80"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+volumes:
+  db_data:
